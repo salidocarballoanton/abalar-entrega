@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1267a5"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Abalar Escolar">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Abalar Escolar</title>
+<style>
+:root{--blue:#1267a5;--deep:#084d80;--pale:#eaf4fb;--bg:#f3f6f9;--ink:#172b3a;--muted:#6d7d89;--line:#e1e8ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+header{background:linear-gradient(120deg,var(--deep),var(--blue));color:#fff;padding:22px 18px 18px;position:sticky;top:0;z-index:5;box-shadow:0 3px 12px #163c5820}
+.brand{font-size:21px;font-weight:750;letter-spacing:.2px}.sub{opacity:.82;font-size:12px;margin-top:3px}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}.welcome{background:white;border-radius:16px;padding:17px;margin:0 0 15px;box-shadow:0 2px 10px #17354c0b}
+.welcome small,.muted{color:var(--muted)}h2{font-size:19px;margin:0 0 13px}h3{font-size:16px;margin:0 0 7px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;margin:10px 0;box-shadow:0 2px 8px #18354a08}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.pill{font-size:11px;padding:5px 9px;border-radius:20px;background:var(--pale);color:var(--blue);font-weight:650}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:6}
+nav button{border:0;background:none;color:#71808b;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px;padding:4px 2px}nav button span{font-size:19px}nav button.active{color:var(--blue);font-weight:700}
+.field{width:100%;border:1px solid #d5e0e8;border-radius:10px;padding:12px;background:white;margin:6px 0 12px;outline-color:var(--blue)}
+.primary{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:650}.secondary{background:var(--pale);color:var(--blue);border:0;border-radius:10px;padding:10px 13px;font-weight:650}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:22px;background:linear-gradient(145deg,#e7f2fa,#f7f9fb)}
+.login{width:min(420px,100%);background:#fff;border-radius:20px;padding:25px;box-shadow:0 12px 40px #17354c18}.logo{width:54px;height:54px;border-radius:16px;background:var(--blue);color:white;display:grid;place-items:center;font-size:27px;margin-bottom:16px}
+.login h1{font-size:23px;margin:0 0 5px}.login p{color:var(--muted);font-size:13px;margin:0 0 20px}.error{color:#bd3434;font-size:13px;min-height:18px;margin:3px 0 10px}
+.lesson{display:grid;grid-template-columns:65px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.lesson:last-child{border:0}.time{font-size:12px;color:var(--blue);font-weight:700}.teacher{font-size:12px;color:var(--muted);margin-top:3px}
+.absence{cursor:pointer;transition:background .15s}.absence:active{background:#f4f9fc}.absence-detail{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.plus{border:0;background:var(--blue);color:#fff;border-radius:50%;width:38px;height:38px;font-size:25px;line-height:1}
+.notice{background:#fff8e9;border:1px solid #f1dfb8;border-radius:12px;padding:13px;color:#76551d}.success{color:#16744c;font-size:13px;margin-top:9px}
+</style></head>
+<body>
+<section id="loginScreen" class="login-wrap"><div class="login">
+<div class="logo">A</div><h1>Abalar Escolar</h1><p>Acceso á área persoal do alumnado</p>
+<h3 id="loginTitle">Introduce tu teléfono</h3>
+<input id="phone" class="field" inputmode="tel" placeholder="Teléfono">
+<input id="code" class="field hidden" placeholder="Código de acceso" autocomplete="one-time-code">
+<input id="password" class="field hidden" type="password" placeholder="Contraseña">
+<div id="loginError" class="error"></div><button id="loginBtn" class="primary" style="width:100%">Continuar</button>
+</div></section>
+<div id="app" class="hidden">
+<header><div class="brand">Abalar Escolar</div><div class="sub">Espazo persoal do alumnado</div></header>
+<main id="content"></main>
+<nav id="nav">
+<button data-page="inicio" class="active"><span>⌂</span>Inicio</button>
+<button data-page="horario"><span>▦</span>Horario</button>
+<button data-page="faltas"><span>◷</span>Faltas</button>
+<button data-page="notas"><span>▤</span>Notas</button>
+<button data-page="titorias"><span>✉</span>Titorías</button>
+<button data-page="avisos"><span>♧</span>Avisos</button>
+<button data-page="centro"><span>⌖</span>Centro</button>
+</nav></div>
+<script>
+const $=id=>document.getElementById(id);
+let loginStep=1;
+$("loginBtn").addEventListener("click",()=>{
+ const err=$("loginError");
+ if(loginStep===1){if($("phone").value.trim().length<6){err.textContent="Introduce un teléfono válido.";return}
+ $("phone").classList.add("hidden");$("code").classList.remove("hidden");$("loginTitle").textContent="Introduce el código de acceso";loginStep=2;err.textContent="";return}
+ if(loginStep===2){if(!$("code").value.trim()){err.textContent="Introduce el código para continuar.";return}
+ $("code").classList.add("hidden");$("password").classList.remove("hidden");$("loginTitle").textContent="Introduce tu contraseña";$("loginBtn").textContent="Iniciar sesión";loginStep=3;err.textContent="";return}
+ if($("password").value!=="Tuputamadre69"){err.textContent="Contraseña incorrecta.";return}
+ $("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");render("inicio");
+});
+const days=["Lunes","Martes","Miércoles","Jueves","Viernes"];
+const schedule={
+"Lunes":[["08:30–09:20","Inglés profesional (GM)","Fernando García Casal"],["09:20–10:10","Muestreo y operaciones unitarias de laboratorio","Cecilia Vigo Sueiras"],["10:10–11:00","Muestreo y operaciones unitarias de laboratorio","Cecilia Vigo Sueiras"],["11:30–12:20","Química aplicada","Anhaí González Díaz"],["12:30–13:20","Química aplicada","Anhaí González Díaz"],["13:20–14:10","Química aplicada","Anhaí González Díaz"],["16:00–16:50","Itinerario para la empleabilidad","María López"],["16:50–17:40","Almacenamiento y distribución","Javier Rodríguez"]],
+"Martes":[["08:30–09:20","Técnicas generales de laboratorio","Cecilia Vigo Sueiras"],["09:20–10:10","Técnicas generales de laboratorio","Cecilia Vigo Sueiras"],["10:10–11:00","Análisis bioquímico","Fernando García Casal"],["11:30–12:20","Análisis bioquímico","Fernando García Casal"],["12:30–13:20","Seguridad y prevención","María López"],["13:20–14:10","Seguridad y prevención","María López"],["16:00–16:50","Itinerario para la empleabilidad","María López"],["16:50–17:40","Almacenamiento y distribución","Javier Rodríguez"]],
+"Miércoles":[["08:30–09:20","Técnicas generales de laboratorio","Cecilia Vigo Sueiras"],["09:20–10:10","Química aplicada","Anhaí González Díaz"],["10:10–11:00","Química aplicada","Anhaí González Díaz"],["11:30–12:20","Inglés profesional (GM)","Fernando García Casal"],["12:30–13:20","Seguridad y prevención","María López"],["13:20–14:10","Itinerario para la empleabilidad","María López"]],
+"Jueves":[["08:30–09:20","Muestreo y operaciones unitarias de laboratorio","Cecilia Vigo Sueiras"],["09:20–10:10","Muestreo y operaciones unitarias de laboratorio","Cecilia Vigo Sueiras"],["10:10–11:00","Análisis bioquímico","Fernando García Casal"],["11:30–12:20","Almacenamiento y distribución","Javier Rodríguez"],["12:30–13:20","Química aplicada","Anhaí González Díaz"],["13:20–14:10","Seguridad y prevención","María López"]],
+"Viernes":[["08:30–09:20","Inglés profesional (GM)","Fernando García Casal"],["09:20–10:10","Técnicas generales de laboratorio","Cecilia Vigo Sueiras"],["10:10–11:00","Análisis bioquímico","Fernando García Casal"],["11:30–12:20","Itinerario para la empleabilidad","María López"],["12:30–13:20","Almacenamiento y distribución","Javier Rodríguez"],["13:20–14:10","Seguridad y prevención","María López"]]
+};
+const absences=[
+{date:"17/11/2025",time:"08:30–09:20",subject:"Inglés profesional (GM)",teacher:"Fernando García Casal"},
+{date:"17/11/2025",time:"09:20–10:10",subject:"Muestreo y operaciones unitarias de laboratorio",teacher:"Cecilia Vigo Sueiras"},
+{date:"27/10/2025",time:"12:30–13:20",subject:"Química aplicada",teacher:"Anhaí González Díaz"},
+{date:"27/10/2025",time:"13:20–14:10",subject:"Química aplicada",teacher:"Anhaí González Díaz"}
+];
+let selectedDay="Lunes";
+function lessonHTML(x){return `<div class="lesson"><div class="time">${x[0]}</div><div><b>${x[1]}</b><div class="teacher">${x[2]}</div></div></div>`}
+function render(page){
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ const c=$("content");
+ if(page==="inicio"){c.innerHTML=`<div class="welcome"><small>Benvido/a</small><h2 style="margin:5px 0">Antón Salido Carballo</h2><div class="muted">1.º Ciclo Medio de Laboratorio</div></div><div class="card"><h3>O meu espazo</h3><p class="muted">Consulta o teu horario, faltas, cualificacións e comunicacións co centro.</p></div><div class="card row"><div><b>Centro educativo</b><div class="muted">IES Concepción Arenal · Ferrol</div></div><span class="pill">Alumnado</span></div><div class="card"><h3>Accesos rápidos</h3><p><button class="secondary" onclick="render('horario')">Ver horario</button> <button class="secondary" onclick="render('faltas')">Consultar faltas</button></p></div>`;return}
+ if(page==="horario"){c.innerHTML=`<h2>Horario semanal</h2><div class="row" style="flex-wrap:wrap;margin-bottom:12px">${days.map(d=>`<button class="${selectedDay===d?'primary':'secondary'}" onclick="selectedDay='${d}';render('horario')">${d.slice(0,3)}</button>`).join("")}</div><div class="card"><h3>${selectedDay}</h3>${schedule[selectedDay].map(lessonHTML).join("")}</div><p class="muted">Horario orientativo.</p>`;return}
+ if(page==="faltas"){c.innerHTML=`<h2>Faltas de asistencia</h2><p class="muted">Selecciona unha falta para xustificala.</p>${absences.map((a,i)=>`<div class="card absence" onclick="toggleAbsence(${i})"><div class="row"><div><b>${a.subject}</b><div class="muted">${a.date} · ${a.time}</div></div><span class="pill">Sen xustificar</span></div><div class="teacher">${a.teacher}</div><div id="absence${i}" class="absence-detail hidden" onclick="event.stopPropagation()"><label>Motivo da xustificación</label><textarea id="reason${i}" class="field" rows="3" placeholder="Escribe aquí el motivo..."></textarea><button class="primary" onclick="sendAbsence(${i})">Enviar xustificación</button><div id="absenceMsg${i}" class="success"></div></div></div>`).join("")}<p class="muted">As xustificacións desta maqueta só quedan gardadas nesta vista.</p>`;return}
+ if(page==="notas"){c.innerHTML=`<h2>Cualificacións</h2>${["Primeira avaliación","Segunda avaliación","Terceira avaliación","Avaliación ordinaria","Avaliación extraordinaria"].map(t=>`<div class="card row"><b>${t}</b><span class="pill">Non publicadas</span><small class="muted">Aún no han sido publicadas por el centro.</small></div>`).join("")}`;return}
+ if(page==="titorias"){c.innerHTML=`<div class="row"><h2>Titorías</h2><button class="plus" onclick="toggleCompose()" aria-label="Crear mensaje">+</button></div><div class="card"><b>Rocío Pérez Porto</b><div class="muted">Titor/a</div><p class="muted">Comunicación coa titora.</p></div><div id="compose" class="card hidden"><b>Nuevo mensaje</b><p class="muted">Para: Rocío Pérez Porto</p><textarea id="tutorMessage" class="field" rows="4" placeholder="Escribe tu mensaje..."></textarea><button class="primary" onclick="sendTutor()">Enviar mensaje</button><div id="tutorMsg" class="success"></div></div>`;return}
+ if(page==="avisos"){c.innerHTML=`<h2>Avisos e incidencias</h2><div class="card"><div class="row"><b>Comunicado xeral</b><span class="pill">Aviso</span></div><p>O centro lembra a todo o alumnado a importancia de facer un uso adecuado dos aseos e de manter estes espazos limpos e en bo estado. Rogamos responsabilidade e respecto polas instalacións.</p><div class="muted">Comunicación do centro</div></div>`;return}
+ if(page==="centro"){c.innerHTML=`<h2>O centro</h2><div class="card"><h3>IES Concepción Arenal</h3><p>Rúa Cuntis, s/n<br>15403 Ferrol, A Coruña</p><p class="muted">Centro educativo</p></div>`;return}
+}
+function toggleAbsence(i){$("absence"+i).classList.toggle("hidden")}
+function sendAbsence(i){const v=$("reason"+i).value.trim();if(!v){$("absenceMsg"+i).textContent="Escribe un motivo antes de enviar.";return}$("absenceMsg"+i).textContent="Xustificación gardada nesta maqueta. Non foi enviada ao centro."}
+function toggleCompose(){$("compose").classList.toggle("hidden")}
+function sendTutor(){const v=$("tutorMessage").value.trim();$("tutorMsg").textContent=v?"Mensaje guardado en esta maqueta. No se ha enviado a la profesora.":"Escribe un mensaje antes de enviar."}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>render(b.dataset.page)));
+</script></body></html>

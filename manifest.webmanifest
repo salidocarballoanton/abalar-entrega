@@ -1,0 +1,9 @@
+{
+  "name": "Abalar Escolar",
+  "short_name": "Abalar",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f9",
+  "theme_color": "#1267a5",
+  "icons": []
+}
